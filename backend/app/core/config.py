@@ -1,0 +1,48 @@
+from functools import lru_cache
+from pathlib import Path
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # Required (no defaults -> app fails on startup if missing)
+    DATABASE_URL: str
+    JWT_SECRET_KEY: str
+
+    # Optional / Defaulted
+    APP_NAME: str = "Limitless AI 2.0"
+    ENVIRONMENT: str = "development"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    GEMINI_API_KEY: str = ""
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def validate_database_url(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned.startswith(("postgresql://", "postgresql+psycopg2://")):
+            raise ValueError(
+                "DATABASE_URL must start with 'postgresql://' or 'postgresql+psycopg2://'"
+            )
+        return cleaned
+
+    @field_validator("JWT_SECRET_KEY")
+    @classmethod
+    def validate_jwt_secret(cls, value: str) -> str:
+        if len(value.strip()) < 16:
+            raise ValueError(
+                "JWT_SECRET_KEY must be at least 16 characters long"
+            )
+        return value
+
+   
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
