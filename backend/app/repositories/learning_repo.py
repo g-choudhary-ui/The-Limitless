@@ -69,3 +69,24 @@ def create_interaction(
     db.add(interaction_obj)
     db.flush()
     return interaction_obj
+
+
+def get_latest_misconception(
+    db: Session,
+    user_id: uuid.UUID,
+    skill_id: str,
+) -> str | None:
+    stmt = (
+        select(StudentInteraction.diagnosed_misconception)
+        .where(
+            StudentInteraction.user_id == user_id,
+            StudentInteraction.skill_id == skill_id,
+            StudentInteraction.diagnosed_misconception.is_not(None),
+        )
+        .order_by(
+            StudentInteraction.created_at.desc(),
+            StudentInteraction.attempt_sequence.desc(),
+        )
+        .limit(1)
+    )
+    return db.scalar(stmt)
