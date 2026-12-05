@@ -1,7 +1,14 @@
 from app.schemas.ai import (
+    AIMetadataOut,
     AdaptiveExplanationAIOut,
+    AdaptiveExplanationAPIOut,
     ExpressionEvalAIOut,
+    ExpressionEvalAPIOut,
+    ExpressionEvalRequest,
+    ExplainMisconceptionRequest,
+    GenerateQuestionRequest,
     GeneratedQuestionAIOut,
+    GeneratedQuestionAPIOut,
     GeneratedQuestionOption,
 )
 from app.schemas.analytics import (
@@ -65,4 +72,11 @@ __all__ = [
     "AdaptiveExplanationAIOut",
     "GeneratedQuestionOption",
     "GeneratedQuestionAIOut",
+    "AIMetadataOut",
+    "ExpressionEvalRequest",
+    "ExpressionEvalAPIOut",
+    "ExplainMisconceptionRequest",
+    "AdaptiveExplanationAPIOut",
+    "GenerateQuestionRequest",
+    "GeneratedQuestionAPIOut",
 ]

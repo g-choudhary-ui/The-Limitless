@@ -28,6 +28,12 @@ def get_question(db: Session, question_id: str) -> Question | None:
     return db.get(Question, question_id)
 
 
+def create_question(db: Session, question_obj: Question) -> Question:
+    db.add(question_obj)
+    db.flush()
+    return question_obj
+
+
 def get_user_skill_state(
     db: Session,
     user_id: uuid.UUID,

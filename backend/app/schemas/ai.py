@@ -1,6 +1,8 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from app.schemas.learning import QuestionOut
 
 
 class ExpressionEvalAIOut(BaseModel):
@@ -72,3 +74,51 @@ class GeneratedQuestionAIOut(BaseModel):
                 opt.misconception = opt.misconception.strip()
 
         return self
+
+
+class AIMetadataOut(BaseModel):
+    mode: Literal["live_gemini", "deterministic_fallback"]
+    model: str
+    latency_ms: int = Field(..., ge=0)
+    total_tokens: int | None = None
+
+
+class ExpressionEvalRequest(BaseModel):
+    skill_id: str | None = Field(default=None, max_length=64)
+    concept: str | None = Field(default=None, max_length=200)
+    explanation: str = Field(..., min_length=3, max_length=4000)
+    style: Literal["interview", "exam", "simple"] = "interview"
+
+    @field_validator("explanation")
+    @classmethod
+    def strip_explanation(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 3:
+            raise ValueError("Explanation must contain at least 3 non-whitespace characters.")
+        return cleaned
+
+
+class ExpressionEvalAPIOut(BaseModel):
+    evaluation: ExpressionEvalAIOut
+    meta: AIMetadataOut
+
+
+class ExplainMisconceptionRequest(BaseModel):
+    skill_id: str = Field(..., min_length=1, max_length=64)
+    misconception: str | None = Field(default=None, max_length=128)
+
+
+class AdaptiveExplanationAPIOut(BaseModel):
+    explanation: AdaptiveExplanationAIOut
+    meta: AIMetadataOut
+
+
+class GenerateQuestionRequest(BaseModel):
+    skill_id: str = Field(..., min_length=1, max_length=64)
+    target_misconception: str | None = Field(default=None, max_length=128)
+    difficulty: Literal["easy", "medium", "hard"] = "medium"
+
+
+class GeneratedQuestionAPIOut(BaseModel):
+    question: QuestionOut
+    meta: AIMetadataOut

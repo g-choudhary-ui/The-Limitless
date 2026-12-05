@@ -9,6 +9,7 @@ from app.core.config import get_settings
 from app.core.exceptions import (
     DuplicateResourceError,
     InvalidSubmissionError,
+    LLMServiceError,
     ResourceNotFoundError,
 )
 from app.db.seed import seed_curriculum
@@ -60,6 +61,13 @@ def create_app() -> FastAPI:
     @application.exception_handler(DuplicateResourceError)
     async def handle_duplicate(_request: Request, exc: DuplicateResourceError) -> JSONResponse:
         return JSONResponse(status_code=status.HTTP_409_CONFLICT, content={"detail": str(exc)})
+
+    @application.exception_handler(LLMServiceError)
+    async def handle_llm_error(_request: Request, exc: LLMServiceError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"detail": str(exc)},
+        )
 
     application.include_router(api_v1_router, prefix="/api/v1")
     return application
