@@ -12,3 +12,11 @@ class InvalidSubmissionError(LimitlessDomainError):
 
 class DuplicateResourceError(LimitlessDomainError):
     """Raised when creating an entity that violates uniqueness rules."""
+
+
+class LLMServiceError(LimitlessDomainError):
+    """Raised when an LLM request fails due to transient outage or invalid output."""
+
+
+class LLMConfigurationError(LLMServiceError):
+    """Raised when LLM credentials or client configuration are missing or invalid."""
