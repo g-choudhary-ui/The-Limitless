@@ -1,3 +1,9 @@
+from app.schemas.ai import (
+    AdaptiveExplanationAIOut,
+    ExpressionEvalAIOut,
+    GeneratedQuestionAIOut,
+    GeneratedQuestionOption,
+)
 from app.schemas.analytics import (
     AnalyticsOverviewOut,
     RadarSkillOut,
@@ -55,4 +61,8 @@ __all__ = [
     "SkillsRadarOut",
     "StrategyEfficacyOut",
     "AnalyticsOverviewOut",
+    "ExpressionEvalAIOut",
+    "AdaptiveExplanationAIOut",
+    "GeneratedQuestionOption",
+    "GeneratedQuestionAIOut",
 ]
