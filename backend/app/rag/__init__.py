@@ -1,5 +1,14 @@
 from app.rag.chunker import chunk_pages, chunk_text
 from app.rag.embeddings import EmbeddingProvider, SentenceTransformerEmbedder, l2_normalize
+from app.rag.evaluation import (
+    EvalQuery,
+    QueryEvalDetail,
+    RetrievalEvalReport,
+    compute_hit_rate_at_k,
+    compute_mrr,
+    evaluate_retriever,
+    find_first_matching_rank,
+)
 from app.rag.ingestion import (
     clean_extracted_text,
     extract_pages_from_pdf_bytes,
@@ -33,4 +42,11 @@ __all__ = [
     "RagPipelineService",
     "ingest_material",
     "ask_question",
+    "EvalQuery",
+    "QueryEvalDetail",
+    "RetrievalEvalReport",
+    "compute_hit_rate_at_k",
+    "compute_mrr",
+    "evaluate_retriever",
+    "find_first_matching_rank",
 ]

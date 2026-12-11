@@ -1,3 +1,4 @@
+from functools import lru_cache
 import uuid
 
 from fastapi import Depends, HTTPException, status
@@ -10,6 +11,8 @@ from app.db.session import get_db
 from app.llm.base import StructuredLLMClient
 from app.llm.gemini_client import GeminiStructuredClient
 from app.models.user import User
+from app.rag.embeddings import EmbeddingProvider, SentenceTransformerEmbedder
+from app.rag.pipeline import UserVectorIndexManager
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -48,3 +51,15 @@ def get_optional_llm_client(
     if not settings.GEMINI_API_KEY.strip():
         return None
     return GeminiStructuredClient(settings=settings)
+
+
+@lru_cache
+def get_rag_embedder() -> EmbeddingProvider:
+    """Return a singleton SentenceTransformerEmbedder cached per worker process."""
+    return SentenceTransformerEmbedder()
+
+
+@lru_cache
+def get_vector_manager() -> UserVectorIndexManager:
+    """Return a singleton per-user FAISS index manager cached per worker process."""
+    return UserVectorIndexManager()
