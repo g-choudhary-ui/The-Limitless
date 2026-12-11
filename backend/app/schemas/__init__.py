@@ -39,6 +39,13 @@ from app.schemas.planner import (
     TaskUpdate,
 )
 from app.schemas.profile import HealthOut, OnboardingRequest, ProfileOut
+from app.schemas.rag import (
+    RagAnswerAIOut,
+    RagAskAPIOut,
+    RagAskRequest,
+    RagCitationOut,
+    StudyMaterialOut,
+)
 
 __all__ = [
     "RegisterRequest",
@@ -79,4 +86,9 @@ __all__ = [
     "AdaptiveExplanationAPIOut",
     "GenerateQuestionRequest",
     "GeneratedQuestionAPIOut",
+    "StudyMaterialOut",
+    "RagAskRequest",
+    "RagAnswerAIOut",
+    "RagCitationOut",
+    "RagAskAPIOut",
 ]

@@ -5,6 +5,12 @@ from app.rag.ingestion import (
     extract_pages_from_pdf_bytes,
     extract_pages_from_text,
 )
+from app.rag.pipeline import (
+    RagPipelineService,
+    UserVectorIndexManager,
+    ask_question,
+    ingest_material,
+)
 from app.rag.schemas import PageText, TextChunk
 from app.rag.vector_store import FaissVectorStore, NumpyVectorStore, SearchResult, VectorStore
 
@@ -23,4 +29,8 @@ __all__ = [
     "VectorStore",
     "NumpyVectorStore",
     "FaissVectorStore",
+    "UserVectorIndexManager",
+    "RagPipelineService",
+    "ingest_material",
+    "ask_question",
 ]

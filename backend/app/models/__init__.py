@@ -1,5 +1,6 @@
 from app.models.learning import Question, Skill, StudentInteraction, UserSkillState
 from app.models.planning import Reflection, StrategyExperiment, StudyTask
+from app.models.rag import DocumentChunk, StudyMaterial
 from app.models.user import LearnerProfile, User
 
 __all__ = [
@@ -12,4 +13,6 @@ __all__ = [
     "StudyTask",
     "StrategyExperiment",
     "Reflection",
+    "StudyMaterial",
+    "DocumentChunk",
 ]

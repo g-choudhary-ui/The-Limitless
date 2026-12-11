@@ -13,6 +13,7 @@ from app.db.base import Base
 if TYPE_CHECKING:
     from app.models.learning import StudentInteraction, UserSkillState
     from app.models.planning import Reflection, StrategyExperiment, StudyTask
+    from app.models.rag import StudyMaterial
 
 
 class User(Base):
@@ -57,6 +58,11 @@ class User(Base):
         passive_deletes=True,
     )
     reflections: Mapped[list["Reflection"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    study_materials: Mapped[list["StudyMaterial"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
