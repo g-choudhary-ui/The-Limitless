@@ -25,6 +25,8 @@ from app.schemas.learning import (
     LearningPathOut,
     QuestionOptionPublicOut,
     QuestionOut,
+    RevisionPlanOut,
+    RevisionRecommendationOut,
     SkillOut,
     UserSkillStateOut,
 )
@@ -63,6 +65,8 @@ __all__ = [
     "UserSkillStateOut",
     "CycleStageOut",
     "LearningPathOut",
+    "RevisionRecommendationOut",
+    "RevisionPlanOut",
     "TaskCreate",
     "TaskUpdate",
     "TaskBarrierRequest",

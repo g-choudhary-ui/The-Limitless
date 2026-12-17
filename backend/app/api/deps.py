@@ -1,4 +1,6 @@
 from functools import lru_cache
+import logging
+from pathlib import Path
 import uuid
 
 from fastapi import Depends, HTTPException, status
@@ -11,6 +13,8 @@ from app.db.session import get_db
 from app.llm.base import StructuredLLMClient
 from app.llm.gemini_client import GeminiStructuredClient
 from app.models.user import User
+from app.dkt.predictor import DKTMasteryEstimator, HeuristicMasteryEstimator, MasteryEstimator
+from app.dkt.trainer import load_dkt_checkpoint
 from app.rag.embeddings import EmbeddingProvider, SentenceTransformerEmbedder
 from app.rag.pipeline import UserVectorIndexManager
 
@@ -63,3 +67,29 @@ def get_rag_embedder() -> EmbeddingProvider:
 def get_vector_manager() -> UserVectorIndexManager:
     """Return a singleton per-user FAISS index manager cached per worker process."""
     return UserVectorIndexManager()
+
+
+logger = logging.getLogger(__name__)
+BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
+DEFAULT_DKT_CHECKPOINT_PATH = BACKEND_DIR / "data" / "dkt" / "dkt_checkpoint.pt"
+
+
+@lru_cache
+def get_dkt_estimator() -> MasteryEstimator:
+    """Load the trained PyTorch DKT checkpoint if present, falling back to heuristics."""
+    if not DEFAULT_DKT_CHECKPOINT_PATH.exists():
+        logger.warning(
+            "DKT checkpoint not found at %s; using HeuristicMasteryEstimator fallback.",
+            DEFAULT_DKT_CHECKPOINT_PATH,
+        )
+        return HeuristicMasteryEstimator()
+    try:
+        model, vocab, _ = load_dkt_checkpoint(DEFAULT_DKT_CHECKPOINT_PATH)
+        return DKTMasteryEstimator(model=model, vocab=vocab)
+    except Exception as exc:  # pragma: no cover - defensive fallback for corrupt checkpoints
+        logger.warning(
+            "Failed to load DKT checkpoint at %s (%s); using HeuristicMasteryEstimator fallback.",
+            DEFAULT_DKT_CHECKPOINT_PATH,
+            exc,
+        )
+        return HeuristicMasteryEstimator()

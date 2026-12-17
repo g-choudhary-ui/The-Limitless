@@ -4,6 +4,8 @@ import uuid
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import InvalidSubmissionError, ResourceNotFoundError
+from app.dkt.predictor import HeuristicMasteryEstimator, MasteryEstimator
+from app.dkt.revision import build_revision_plan
 from app.models.learning import Question, Skill, StudentInteraction, UserSkillState
 from app.repositories import analytics_repo, learning_repo, planner_repo
 from app.schemas.learning import (
@@ -11,6 +13,7 @@ from app.schemas.learning import (
     AssessmentSubmitRequest,
     CycleStageOut,
     LearningPathOut,
+    RevisionPlanOut,
     UserSkillStateOut,
 )
 
@@ -55,6 +58,7 @@ def submit_assessment(
     db: Session,
     user_id: uuid.UUID,
     payload: AssessmentSubmitRequest,
+    estimator: MasteryEstimator | None = None,
 ) -> AssessmentSubmitOut:
     question = learning_repo.get_question(db, payload.question_id)
     if question is None:
@@ -94,7 +98,11 @@ def submit_assessment(
 
     existing_state = learning_repo.get_user_skill_state(db, user_id, payload.skill_id)
     current_score = existing_state.mastery_score if existing_state is not None else None
-    updated_score, new_status = _calculate_updated_mastery(
+    resolved_estimator = estimator or HeuristicMasteryEstimator()
+    updated_score, new_status, mastery_source = resolved_estimator.estimate_skill_update(
+        db,
+        user_id,
+        skill_id=payload.skill_id,
         current_score=current_score,
         is_correct=is_correct,
         question_type=question.question_type,
@@ -139,6 +147,7 @@ def submit_assessment(
         updated_mastery_score=updated_score,
         new_status=new_status,
         suggested_next_stage=suggested_stage,
+        mastery_source=mastery_source,
     )
 
 
@@ -177,4 +186,32 @@ def get_learning_path(db: Session, user_id: uuid.UUID) -> LearningPathOut:
         current_cycle_stage=current_stage,
         stages=stages,
         skill_states=skill_states,
+    )
+
+
+def get_revision_recommendations(
+    db: Session,
+    user_id: uuid.UUID,
+    estimator: MasteryEstimator | None = None,
+    *,
+    now: datetime | None = None,
+) -> RevisionPlanOut:
+    """Build an Ebbinghaus + DKT spaced-revision plan ranked by urgency."""
+    resolved_estimator = estimator or HeuristicMasteryEstimator()
+    dkt_prediction = resolved_estimator.predict_all_skills(db, user_id)
+
+    skills = learning_repo.list_skills(db)
+    states = {state.skill_id: state for state in learning_repo.list_user_skill_states(db, user_id)}
+    skill_rows = [(skill, states.get(skill.id)) for skill in skills]
+
+    profile = planner_repo.get_profile_by_user(db, user_id)
+    preferred_format = profile.preferred_format if profile is not None else None
+    strategy_aggregates = analytics_repo.get_strategy_aggregates(db, user_id)
+
+    return build_revision_plan(
+        skill_rows=skill_rows,
+        dkt_prediction=dkt_prediction,
+        strategy_aggregates=strategy_aggregates,
+        preferred_format=preferred_format,
+        now=now,
     )

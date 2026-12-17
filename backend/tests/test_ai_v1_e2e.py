@@ -7,11 +7,12 @@ from pydantic import BaseModel
 import pytest
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_optional_llm_client
+from app.api.deps import get_dkt_estimator, get_optional_llm_client
 from app.core.config import Settings
 from app.core.exceptions import LLMServiceError
 from app.db.seed import seed_curriculum
 from app.db.session import engine, get_db
+from app.dkt.predictor import HeuristicMasteryEstimator
 from app.llm.base import StructuredGenerationResult
 from app.llm.gemini_client import GeminiStructuredClient
 from app.main import create_app
@@ -161,6 +162,7 @@ def test_ai_endpoints_auth_and_missing_skill_guards(db_session: Session) -> None
     app = create_app()
     app.dependency_overrides[get_db] = lambda: db_session
     app.dependency_overrides[get_optional_llm_client] = lambda: MockRouterLLMClient()
+    app.dependency_overrides[get_dkt_estimator] = lambda: HeuristicMasteryEstimator()
     client = TestClient(app)
 
     assert (
@@ -213,6 +215,7 @@ def test_ai_live_flow_question_persistence_and_assessment_submission(
     app = create_app()
     app.dependency_overrides[get_db] = lambda: db_session
     app.dependency_overrides[get_optional_llm_client] = lambda: MockRouterLLMClient()
+    app.dependency_overrides[get_dkt_estimator] = lambda: HeuristicMasteryEstimator()
     client = TestClient(app)
     headers = _register_and_login(client)
 
@@ -291,6 +294,7 @@ def test_ai_live_flow_question_persistence_and_assessment_submission(
     assert sub.status_code == 200
     assert sub.json()["is_correct"] is True
     assert sub.json()["updated_mastery_score"] == 70.0
+    assert sub.json()["mastery_source"] == "heuristic"
 
     assert db_session.query(StudentInteraction).filter(StudentInteraction.question_id == q_out["id"]).count() == 1
     assert db_session.query(UserSkillState).filter(UserSkillState.skill_id == "recursion_basics").count() == 1

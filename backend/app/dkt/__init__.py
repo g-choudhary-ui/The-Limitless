@@ -17,6 +17,13 @@ from app.dkt.metrics import (
     masked_bce_loss,
 )
 from app.dkt.model import DeepKnowledgeTracingLSTM, extract_target_logits
+from app.dkt.predictor import (
+    DKTMasteryEstimator,
+    HeuristicMasteryEstimator,
+    MasteryEstimator,
+    MasteryPrediction,
+)
+from app.dkt.revision import build_revision_plan, compute_decayed_retention
 from app.dkt.simulator import SimulatedStudentSequence, simulate_student_sequences
 from app.dkt.trainer import (
     DKTTrainConfig,
@@ -50,4 +57,10 @@ __all__ = [
     "train_dkt_model",
     "save_dkt_checkpoint",
     "load_dkt_checkpoint",
+    "MasteryPrediction",
+    "MasteryEstimator",
+    "DKTMasteryEstimator",
+    "HeuristicMasteryEstimator",
+    "compute_decayed_retention",
+    "build_revision_plan",
 ]

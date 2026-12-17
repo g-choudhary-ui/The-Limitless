@@ -53,6 +53,7 @@ class AssessmentSubmitOut(BaseModel):
     updated_mastery_score: float = Field(..., ge=0.0, le=100.0)
     new_status: str
     suggested_next_stage: int = Field(..., ge=1, le=6)
+    mastery_source: Literal["dkt_lstm", "heuristic"] = "heuristic"
 
 
 class UserSkillStateOut(BaseModel):
@@ -77,3 +78,21 @@ class LearningPathOut(BaseModel):
     current_cycle_stage: int = Field(..., ge=1, le=6)
     stages: list[CycleStageOut]
     skill_states: list[UserSkillStateOut]
+
+
+class RevisionRecommendationOut(BaseModel):
+    skill_id: str
+    title: str
+    status: str
+    dkt_mastery_score: float = Field(..., ge=0.0, le=100.0)
+    effective_retention: float = Field(..., ge=0.0, le=100.0)
+    days_since_last_practice: float = Field(..., ge=0.0)
+    priority: Literal["high", "medium", "low"]
+    recommended_format: str
+    reason: str
+
+
+class RevisionPlanOut(BaseModel):
+    mastery_source: Literal["dkt_lstm", "heuristic"]
+    best_strategy_format: str
+    recommendations: list[RevisionRecommendationOut]
