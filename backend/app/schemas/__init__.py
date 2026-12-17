@@ -17,6 +17,7 @@ from app.schemas.analytics import (
     SkillsRadarOut,
     StrategyEfficacyOut,
 )
+from app.schemas.assistant import AssistantChatIn, AssistantChatOut
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
 from app.schemas.learning import (
     AssessmentSubmitOut,
@@ -95,4 +96,6 @@ __all__ = [
     "RagAnswerAIOut",
     "RagCitationOut",
     "RagAskAPIOut",
+    "AssistantChatIn",
+    "AssistantChatOut",
 ]

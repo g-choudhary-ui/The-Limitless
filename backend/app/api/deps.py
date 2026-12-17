@@ -17,6 +17,12 @@ from app.dkt.predictor import DKTMasteryEstimator, HeuristicMasteryEstimator, Ma
 from app.dkt.trainer import load_dkt_checkpoint
 from app.rag.embeddings import EmbeddingProvider, SentenceTransformerEmbedder
 from app.rag.pipeline import UserVectorIndexManager
+from app.tools import (
+    GeminiToolModelClient,
+    ToolCallingModelClient,
+    ToolRegistry,
+    build_default_tool_registry,
+)
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -93,3 +99,18 @@ def get_dkt_estimator() -> MasteryEstimator:
             exc,
         )
         return HeuristicMasteryEstimator()
+
+
+@lru_cache
+def get_tool_registry() -> ToolRegistry:
+    """Return the cached singleton ToolRegistry containing the Limitless domain tools."""
+    return build_default_tool_registry()
+
+
+def get_optional_tool_client(
+    settings: Settings = Depends(get_settings),
+) -> ToolCallingModelClient | None:
+    """Return a configured GeminiToolModelClient or None when GEMINI_API_KEY is unset."""
+    if not settings.GEMINI_API_KEY.strip():
+        return None
+    return GeminiToolModelClient(settings=settings)

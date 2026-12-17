@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import ai, analytics, auth, learn, planner, profile, rag
+from app.api.v1 import ai, analytics, assistant, auth, learn, planner, profile, rag
 from app.core.config import get_settings
 from app.db.session import check_db_connection
 from app.schemas.profile import HealthOut
@@ -28,3 +28,4 @@ api_v1_router.include_router(planner.router)
 api_v1_router.include_router(analytics.router)
 api_v1_router.include_router(ai.router)
 api_v1_router.include_router(rag.router)
+api_v1_router.include_router(assistant.router)
