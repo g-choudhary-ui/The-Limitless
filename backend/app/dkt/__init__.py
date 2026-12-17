@@ -10,8 +10,22 @@ from app.dkt.encoding import (
     encode_interaction_token,
     encode_sequence_pair,
 )
+from app.dkt.metrics import (
+    compute_binary_accuracy,
+    compute_brier_score,
+    compute_roc_auc,
+    masked_bce_loss,
+)
 from app.dkt.model import DeepKnowledgeTracingLSTM, extract_target_logits
 from app.dkt.simulator import SimulatedStudentSequence, simulate_student_sequences
+from app.dkt.trainer import (
+    DKTTrainConfig,
+    EpochMetrics,
+    evaluate_dkt_model,
+    load_dkt_checkpoint,
+    save_dkt_checkpoint,
+    train_dkt_model,
+)
 
 __all__ = [
     "DEFAULT_CURRICULUM_SKILLS",
@@ -26,4 +40,14 @@ __all__ = [
     "load_user_interaction_sequence",
     "DeepKnowledgeTracingLSTM",
     "extract_target_logits",
+    "masked_bce_loss",
+    "compute_binary_accuracy",
+    "compute_brier_score",
+    "compute_roc_auc",
+    "DKTTrainConfig",
+    "EpochMetrics",
+    "evaluate_dkt_model",
+    "train_dkt_model",
+    "save_dkt_checkpoint",
+    "load_dkt_checkpoint",
 ]

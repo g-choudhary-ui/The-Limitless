@@ -14,10 +14,12 @@ build/
 .env
 .env.local
 
-# Database & Local Vector Indexes
+# Database & Local Vector Indexes & Model Weights
 *.db
 *.sqlite3
+*.pt
 backend/data/faiss_indexes/
+backend/data/dkt/
 
 # IDE and OS files
 .vscode/

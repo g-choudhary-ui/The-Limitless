@@ -5,16 +5,16 @@ import numpy as np
 from app.dkt.encoding import DEFAULT_CURRICULUM_SKILLS, SkillVocabulary
 
 DEFAULT_SKILL_DIFFICULTY: dict[str, float] = {
-    "recursion_basics": -0.20,
-    "cache_invalidation": 0.05,
-    "bst_invariants": 0.35,
-    "dp_memoization": 0.55,
+    "recursion_basics": -0.35,
+    "cache_invalidation": 0.00,
+    "bst_invariants": 0.30,
+    "dp_memoization": 0.50,
 }
 
-# Prerequisite transfer weights: (target_skill -> (prereq_skill, transfer_weight))
+# Prerequisite transfer weights: target_skill -> (prereq_skill, transfer_weight)
 PREREQUISITE_TRANSFER: dict[str, tuple[str, float]] = {
-    "bst_invariants": ("recursion_basics", 0.45),
-    "dp_memoization": ("recursion_basics", 0.50),
+    "bst_invariants": ("recursion_basics", 0.55),
+    "dp_memoization": ("recursion_basics", 0.60),
 }
 
 
@@ -48,8 +48,11 @@ def simulate_student_sequences(
 
     sequences: list[SimulatedStudentSequence] = []
     for _ in range(num_students):
+        # Global student aptitude + per-skill variation creates realistic cross-skill signal.
+        student_aptitude = float(rng.normal(loc=-0.35, scale=1.05))
         latent_ability = {
-            sid: float(rng.normal(loc=-0.9, scale=0.65)) for sid in skills
+            sid: student_aptitude + float(rng.normal(loc=0.0, scale=0.45))
+            for sid in skills
         }
         seq_len = int(rng.integers(min_len, max_len + 1))
 
@@ -57,7 +60,6 @@ def simulate_student_sequences(
         correct_flags: list[bool] = []
 
         for step in range(seq_len):
-            # Mildly bias early attempts toward foundational skills when available
             if step < 3 and "recursion_basics" in latent_ability and rng.random() < 0.45:
                 skill_id = "recursion_basics"
             else:
@@ -67,18 +69,18 @@ def simulate_student_sequences(
             if skill_id in PREREQUISITE_TRANSFER:
                 prereq_id, weight = PREREQUISITE_TRANSFER[skill_id]
                 if prereq_id in latent_ability:
-                    theta += weight * max(0.0, latent_ability[prereq_id])
+                    theta += weight * latent_ability[prereq_id]
 
             difficulty = DEFAULT_SKILL_DIFFICULTY.get(skill_id, 0.0)
-            # Guess lower bound = 0.08, slip upper ceiling = 0.92
-            prob_correct = 0.08 + 0.84 * _sigmoid(theta - difficulty)
+            # Guess lower bound = 0.05, slip upper ceiling = 0.95
+            prob_correct = 0.05 + 0.90 * _sigmoid(1.35 * (theta - difficulty))
             is_correct = bool(rng.random() < prob_correct)
 
             skill_ids.append(skill_id)
             correct_flags.append(is_correct)
 
-            # Student learns from every attempt (stronger gain when succeeding)
-            latent_ability[skill_id] += 0.24 if is_correct else 0.14
+            # Practice increases latent mastery (stronger gain after successful recall).
+            latent_ability[skill_id] += 0.34 if is_correct else 0.16
 
         sequences.append(
             SimulatedStudentSequence(skill_ids=skill_ids, correct_flags=correct_flags)
