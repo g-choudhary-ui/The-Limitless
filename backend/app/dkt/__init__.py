@@ -10,6 +10,7 @@ from app.dkt.encoding import (
     encode_interaction_token,
     encode_sequence_pair,
 )
+from app.dkt.model import DeepKnowledgeTracingLSTM, extract_target_logits
 from app.dkt.simulator import SimulatedStudentSequence, simulate_student_sequences
 
 __all__ = [
@@ -23,4 +24,6 @@ __all__ = [
     "DKTSequenceDataset",
     "pad_dkt_batch",
     "load_user_interaction_sequence",
+    "DeepKnowledgeTracingLSTM",
+    "extract_target_logits",
 ]
