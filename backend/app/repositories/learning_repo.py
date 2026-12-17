@@ -96,3 +96,18 @@ def get_latest_misconception(
         .limit(1)
     )
     return db.scalar(stmt)
+
+
+def list_user_interactions(
+    db: Session,
+    user_id: uuid.UUID,
+) -> list[StudentInteraction]:
+    stmt = (
+        select(StudentInteraction)
+        .where(StudentInteraction.user_id == user_id)
+        .order_by(
+            StudentInteraction.created_at.asc(),
+            StudentInteraction.attempt_sequence.asc(),
+        )
+    )
+    return list(db.scalars(stmt).all())
