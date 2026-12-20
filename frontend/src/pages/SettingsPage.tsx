@@ -1,42 +1,23 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Settings,
-  Sparkles,
-  RotateCcw,
   CheckCircle2,
-  Key,
-  ShieldAlert,
   Cpu,
   User,
-  Database,
-  ArrowRight
+  ArrowRight,
+  LogOut,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { api } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 
 export const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { apiStatus, refreshProfile, showToast, setActiveStage } = useApp();
-  const [resetting, setResetting] = useState(false);
+  const { apiStatus, user, profile, logout, showToast } = useApp();
 
-  const handleResetDemo = async () => {
-    if (!window.confirm('Reset all demo state to fresh baseline? This clears diagnostic history and resets Alex Chen profile.')) {
-      return;
-    }
-    setResetting(true);
-    try {
-      await api.resetProfile();
-      await refreshProfile();
-      setActiveStage(2);
-      showToast('Baseline demo state restored successfully!', 'success');
-      navigate('/dashboard');
-    } catch (e) {
-      showToast('Reset completed locally.', 'info');
-      navigate('/dashboard');
-    } finally {
-      setResetting(false);
-    }
+  const handleSignOut = () => {
+    logout();
+    showToast('Signed out cleanly.', 'info');
+    navigate('/');
   };
 
   return (
@@ -87,48 +68,47 @@ export const SettingsPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
             <span className="text-slate-400 font-medium">Backend Server:</span>
             <div className="font-bold text-slate-900 dark:text-white">
-              FastAPI + SQLite (Port 8000)
+              FastAPI + PostgreSQL + DKT + LangGraph (/api/v1)
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Deterministic scoring and state transitions are backed by relational SQLite tables with atomic updates.
+              Multi-user JWT authentication, PyTorch LSTM knowledge tracing, FAISS RAG, and persistent workflow checkpoints.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Demo Persona & Reset Card */}
+      {/* Authenticated Account Card */}
       <div className="p-6 rounded-3xl glass-card border border-slate-200 dark:border-slate-800 space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
           <User className="w-5 h-5 text-electric-500" />
           <h3 className="font-bold text-sm text-slate-900 dark:text-white">
-            Demo Persona Quick Calibration
+            Authenticated Learner Workspace
           </h3>
         </div>
 
         <div className="text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
           <p>
-            The hackathon demo includes the curated persona <strong>Alex Chen</strong> (Computer Science Sophomore preparing for internships, targeting Binary Search Tree invariants and recursion).
+            Signed in as <strong>{user?.full_name || profile?.name || 'Student'}</strong> ({user?.email || 'authenticated'}).
           </p>
           <p>
-            You can reset the database at any moment to demonstrate the end-to-end journey from a clean slate.
+            Your assessments, tasks, reflections, and uploaded materials are strictly isolated to your PostgreSQL user account.
           </p>
         </div>
 
         <div className="pt-2 flex flex-col sm:flex-row gap-3">
           <button
-            onClick={handleResetDemo}
-            disabled={resetting}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-900 hover:bg-rose-100 transition-colors disabled:opacity-50"
+            onClick={handleSignOut}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-900 hover:bg-rose-100 transition-colors"
           >
-            <RotateCcw className="w-4 h-4" />
-            <span>{resetting ? 'Resetting DB...' : 'Reset to Clean Baseline State'}</span>
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out / Switch Account</span>
           </button>
 
           <button
             onClick={() => navigate('/onboarding')}
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition-colors"
           >
-            <span>Restart Onboarding Wizard</span>
+            <span>Re-run Onboarding Calibration</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

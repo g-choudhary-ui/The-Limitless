@@ -48,11 +48,11 @@ export const StrategiesPage: React.FC = () => {
     try {
       await api.recordStrategyExperiment({
         strategy_type: testingFormat,
-        topic_id: 'bst_invariants',
+        skill_id: 'bst_invariants',
         retention_score: correct ? 90.0 : 50.0,
         clarity_rating: correct ? 5 : 3,
         followup_correct: correct,
-        notes: `Tested ${testingFormat} on tree boundary invariant.`
+        notes: `Tested ${testingFormat} on tree boundary invariant.`,
       });
       setTrialResult({
         correct,

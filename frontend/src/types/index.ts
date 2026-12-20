@@ -1,6 +1,21 @@
+export interface AuthUser {
+  id: string;
+  email: string;
+  full_name: string;
+  is_active: boolean;
+  created_at?: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+}
+
 export interface UserProfile {
   id: string;
+  user_id?: string;
   name: string;
+  email?: string;
   current_study: string;
   goals: string[];
   comfortable_subjects: string[];
@@ -41,11 +56,13 @@ export interface QuestionOption {
 
 export interface Question {
   id: string;
+  skill_id?: string;
   topic_id: string;
   prompt: string;
   options: QuestionOption[];
   concept_tested?: string;
   difficulty?: string;
+  question_type?: string;
 }
 
 export interface MicroLessonFormat {
@@ -63,7 +80,9 @@ export interface StudyTask {
   id: string;
   title: string;
   duration_minutes: number;
+  skill_id?: string | null;
   goal_id?: string;
+  goal_label?: string;
   status: 'pending' | 'completed' | 'missed' | 'rescheduled';
   scheduled_date?: string;
   barrier_reason?: string;

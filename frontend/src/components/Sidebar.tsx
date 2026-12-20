@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   BrainCircuit,
@@ -10,9 +10,8 @@ import {
   TrendingUp,
   BarChart3,
   Settings,
-  ChevronRight,
   ShieldCheck,
-  UserCheck
+  LogOut,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -29,7 +28,10 @@ const NAV_ITEMS = [
 ];
 
 export const Sidebar: React.FC = () => {
-  const { profile } = useApp();
+  const { profile, user, logout } = useApp();
+  const navigate = useNavigate();
+  const displayName = user?.full_name || profile?.name || 'Student';
+  const subtitle = profile?.current_study || user?.email || 'Learner';
 
   return (
     <aside className="w-64 border-r border-beige-200/80 dark:border-brand-900/40 bg-beige-50/80 dark:bg-[#1f1918]/90 backdrop-blur-md flex flex-col justify-between p-4 shrink-0 h-[calc(100vh-4rem)] sticky top-16 hidden md:flex">
@@ -37,14 +39,14 @@ export const Sidebar: React.FC = () => {
         {/* User Card */}
         <div className="p-3 rounded-xl bg-white/90 dark:bg-[#271e1d] border border-beige-200/80 dark:border-brand-900/50 flex items-center gap-3 shadow-xs">
           <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-brand-500 to-electric-500 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-            {profile?.name ? profile.name.charAt(0) : 'A'}
+            {displayName.charAt(0).toUpperCase()}
           </div>
           <div className="overflow-hidden">
             <h4 className="text-xs font-bold text-[#2e2322] dark:text-[#f7ede6] truncate">
-              {profile?.name || 'Alex Chen'}
+              {displayName}
             </h4>
             <p className="text-[11px] text-[#786866] dark:text-[#aa9896] truncate">
-              {profile?.current_study || 'CS Sophomore'}
+              {subtitle}
             </p>
           </div>
         </div>
@@ -80,15 +82,28 @@ export const Sidebar: React.FC = () => {
         </nav>
       </div>
 
-      {/* Safety & Trust Note at bottom */}
-      <div className="p-3 rounded-xl bg-brand-50/50 dark:bg-brand-950/30 border border-brand-100 dark:border-brand-900 text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5">
-        <div className="flex items-center gap-1.5 font-semibold text-brand-700 dark:text-brand-300">
-          <ShieldCheck className="w-3.5 h-3.5 text-brand-500" />
-          <span>Non-Judgmental Learning</span>
+      {/* Safety & Sign Out Footer */}
+      <div className="space-y-2">
+        <div className="p-3 rounded-xl bg-brand-50/50 dark:bg-brand-950/30 border border-brand-100 dark:border-brand-900 text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5">
+          <div className="flex items-center gap-1.5 font-semibold text-brand-700 dark:text-brand-300">
+            <ShieldCheck className="w-3.5 h-3.5 text-brand-500" />
+            <span>Non-Judgmental Learning</span>
+          </div>
+          <p className="leading-tight text-[10px]">
+            No public rankings or test shaming. Every gap is treated as a stepping stone.
+          </p>
         </div>
-        <p className="leading-tight text-[10px]">
-          No public rankings or test shaming. Every gap is treated as a stepping stone.
-        </p>
+        <button
+          type="button"
+          onClick={() => {
+            logout();
+            navigate('/');
+          }}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/50 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          <span>Sign Out</span>
+        </button>
       </div>
     </aside>
   );
