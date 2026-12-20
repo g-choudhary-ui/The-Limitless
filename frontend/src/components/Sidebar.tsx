@@ -12,11 +12,15 @@ import {
   Settings,
   ShieldCheck,
   LogOut,
+  Bot,
+  Database,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 const NAV_ITEMS = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/coach', label: 'AI Coach & Graph', icon: Bot, badge: '2.0' },
+  { path: '/vault', label: 'RAG Study Vault', icon: Database },
   { path: '/learn', label: 'Adaptive Learn', icon: BrainCircuit, badge: 'Core' },
   { path: '/strategies', label: 'Strategies Lab', icon: Sliders },
   { path: '/radar', label: 'Skill Gap Radar', icon: Radar },

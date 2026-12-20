@@ -13,7 +13,9 @@ import { PlannerPage } from './pages/PlannerPage';
 import { ExpressionPage } from './pages/ExpressionPage';
 import { GrowthPage } from './pages/GrowthPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { CoachStudioPage } from './pages/CoachStudioPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { StudyVaultPage } from './pages/StudyVaultPage';
 
 const RequireAuth: React.FC = () => {
   const { isAuthenticated, authLoading } = useApp();
@@ -47,6 +49,8 @@ export function App() {
             <Route element={<RequireAuth />}>
               <Route path="onboarding" element={<OnboardingPage />} />
               <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="coach" element={<CoachStudioPage />} />
+              <Route path="vault" element={<StudyVaultPage />} />
               <Route path="learn" element={<LearnPage />} />
               <Route path="strategies" element={<StrategiesPage />} />
               <Route path="radar" element={<RadarPage />} />

@@ -1,12 +1,19 @@
 import {
+  AssistantChatResponse,
   AuthUser,
   ExpressionEvaluation,
   KnowledgeNode,
+  LangGraphResumePayload,
+  LangGraphRunResponse,
+  LangGraphStartPayload,
   MicroLesson,
   Question,
   RadarSkill,
+  RagAskResponse,
   ReflectionItem,
+  RevisionPlan,
   StrategyExperiment,
+  StudyMaterial,
   StudyTask,
   TokenResponse,
   UserProfile,
@@ -652,4 +659,69 @@ export const api = {
       raw: overview,
     };
   },
+
+  // --- DKT + Ebbinghaus Revision Plan ---
+  getRevisionPlan: () => request<RevisionPlan>('/learning-path/revisions'),
+
+  // --- RAG Study Vault ---
+  listMaterials: () => request<StudyMaterial[]>('/rag/materials'),
+
+  uploadMaterial: (file: File, skillId?: string) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (skillId && skillId.trim()) {
+      formData.append('skill_id', skillId.trim());
+    }
+    return request<StudyMaterial>('/rag/materials/upload', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+
+  askStudyMaterials: (payload: {
+    question: string;
+    top_k?: number;
+    min_score?: number;
+    material_id?: string | null;
+  }) =>
+    request<RagAskResponse>('/rag/ask', {
+      method: 'POST',
+      body: JSON.stringify({
+        question: payload.question,
+        top_k: payload.top_k ?? 4,
+        min_score: payload.min_score ?? 0.25,
+        material_id: payload.material_id || null,
+      }),
+    }),
+
+  // --- Manual Tool-Calling Assistant ---
+  assistantChat: (payload: { message: string; max_iterations?: number }) =>
+    request<AssistantChatResponse>('/assistant/chat', {
+      method: 'POST',
+      body: JSON.stringify({
+        message: payload.message,
+        max_iterations: payload.max_iterations ?? 5,
+      }),
+    }),
+
+  // --- LangGraph HITL Coaching ---
+  startLangGraphCoach: (payload: LangGraphStartPayload) =>
+    request<LangGraphRunResponse>('/workflows/langgraph/start', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getLangGraphCoachState: (threadId: string) =>
+    request<LangGraphRunResponse>(
+      `/workflows/langgraph/${encodeURIComponent(threadId)}`
+    ),
+
+  resumeLangGraphCoach: (threadId: string, payload: LangGraphResumePayload) =>
+    request<LangGraphRunResponse>(
+      `/workflows/langgraph/${encodeURIComponent(threadId)}/resume`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
 };
