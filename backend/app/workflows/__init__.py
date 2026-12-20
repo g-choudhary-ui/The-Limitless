@@ -10,8 +10,13 @@ from app.workflows.engine import (
     WorkflowGraph,
     WorkflowStepEvent,
 )
+from app.workflows.langgraph_coaching import (
+    CoachingLangGraphState,
+    build_langgraph_coaching_app,
+)
 
 __all__ = [
+    "CoachingLangGraphState",
     "CoachingWorkflowContext",
     "CoachingWorkflowState",
     "END",
@@ -20,4 +25,5 @@ __all__ = [
     "WorkflowGraph",
     "WorkflowStepEvent",
     "build_coaching_workflow",
+    "build_langgraph_coaching_app",
 ]
