@@ -14,7 +14,7 @@ from app.rag.pipeline import UserVectorIndexManager
 from app.repositories import learning_repo
 from app.schemas.planner import TaskCreate, TaskOut
 from app.services import ai_tutor_service, analytics_service, learning_service, planner_service
-from app.workflows.engine import END, WorkflowGraph
+from app.workflows.engine import END, PAUSE, WorkflowGraph
 
 
 @dataclass(frozen=True)
@@ -36,6 +36,10 @@ class CoachingWorkflowState(BaseModel):
     auto_schedule: bool = True
     include_practice_question: bool = True
     mastery_threshold: float = Field(default=0.80, gt=0.0, le=1.0)
+    require_approval: bool = False
+    approval_granted: bool | None = None
+    custom_task_title: str | None = None
+    custom_duration_minutes: int | None = Field(default=None, ge=5, le=480)
 
     # Outputs populated across nodes
     diagnosed_skill_id: str | None = None
@@ -223,21 +227,37 @@ def generate_intervention(
     )
 
 
+def route_after_intervention(state: CoachingWorkflowState) -> str:
+    if state.require_approval and state.approval_granted is None:
+        return PAUSE
+    return "plan_next_step"
+
+
 def plan_next_step(
     state: CoachingWorkflowState,
     ctx: CoachingWorkflowContext,
 ) -> CoachingWorkflowState:
     skill_id = state.diagnosed_skill_id
     skill_title = state.diagnosed_skill_title or skill_id or "Target Skill"
-    created_task_payload: dict[str, Any] | None = None
+    created_task_payload: dict[str, Any] | None = state.created_task
 
-    if state.auto_schedule and skill_id is not None:
+    should_schedule = (
+        created_task_payload is None
+        and state.auto_schedule
+        and skill_id is not None
+        and (not state.require_approval or state.approval_granted is True)
+    )
+    if should_schedule:
+        task_title = (state.custom_task_title or "").strip() or (
+            f"Review {skill_title} ({state.recommended_format})"
+        )
+        duration_minutes = state.custom_duration_minutes or 25
         task = planner_service.create_task(
             ctx.db,
             ctx.user_id,
             TaskCreate(
-                title=f"Review {skill_title} ({state.recommended_format})",
-                duration_minutes=25,
+                title=task_title,
+                duration_minutes=duration_minutes,
                 skill_id=skill_id,
                 goal_label=state.goal_label,
             ),
@@ -253,7 +273,12 @@ def plan_next_step(
         + (" and persisted adaptive practice question." if state.practice_question else "."),
     ]
     if created_task_payload is not None:
-        parts.append(f"Scheduled 25-minute task: '{created_task_payload['title']}'.")
+        parts.append(
+            f"Scheduled {created_task_payload['duration_minutes']}-minute task: "
+            f"'{created_task_payload['title']}'."
+        )
+    elif state.require_approval and state.approval_granted is False:
+        parts.append("Study task scheduling declined by student.")
     else:
         parts.append("Skipped task creation (auto_schedule=False).")
 
@@ -279,7 +304,7 @@ def build_coaching_workflow() -> WorkflowGraph[CoachingWorkflowState, CoachingWo
     graph.add_conditional_edges("diagnose_profile", route_after_diagnosis)
     graph.add_edge("summarize_mastery", END)
     graph.add_edge("investigate_misconception", "generate_intervention")
-    graph.add_edge("generate_intervention", "plan_next_step")
+    graph.add_conditional_edges("generate_intervention", route_after_intervention)
     graph.add_edge("plan_next_step", END)
 
     return graph.compile()

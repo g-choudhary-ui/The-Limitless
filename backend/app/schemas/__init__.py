@@ -49,6 +49,11 @@ from app.schemas.rag import (
     RagCitationOut,
     StudyMaterialOut,
 )
+from app.schemas.workflows import (
+    CoachingWorkflowResumeIn,
+    CoachingWorkflowStartIn,
+    WorkflowRunOut,
+)
 
 __all__ = [
     "RegisterRequest",
@@ -98,4 +103,7 @@ __all__ = [
     "RagAskAPIOut",
     "AssistantChatIn",
     "AssistantChatOut",
+    "CoachingWorkflowStartIn",
+    "CoachingWorkflowResumeIn",
+    "WorkflowRunOut",
 ]

@@ -14,6 +14,10 @@ class DuplicateResourceError(LimitlessDomainError):
     """Raised when creating an entity that violates uniqueness rules."""
 
 
+class WorkflowConflictError(LimitlessDomainError):
+    """Raised when a workflow state transition or resume is invalid for its current status."""
+
+
 class LLMServiceError(LimitlessDomainError):
     """Raised when an LLM request fails due to transient outage or invalid output."""
 

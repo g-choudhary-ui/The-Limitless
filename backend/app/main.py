@@ -11,6 +11,7 @@ from app.core.exceptions import (
     InvalidSubmissionError,
     LLMServiceError,
     ResourceNotFoundError,
+    WorkflowConflictError,
 )
 from app.db.seed import seed_curriculum
 from app.db.session import SessionLocal, engine
@@ -60,6 +61,12 @@ def create_app() -> FastAPI:
 
     @application.exception_handler(DuplicateResourceError)
     async def handle_duplicate(_request: Request, exc: DuplicateResourceError) -> JSONResponse:
+        return JSONResponse(status_code=status.HTTP_409_CONFLICT, content={"detail": str(exc)})
+
+    @application.exception_handler(WorkflowConflictError)
+    async def handle_workflow_conflict(
+        _request: Request, exc: WorkflowConflictError
+    ) -> JSONResponse:
         return JSONResponse(status_code=status.HTTP_409_CONFLICT, content={"detail": str(exc)})
 
     @application.exception_handler(LLMServiceError)
