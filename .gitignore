@@ -2,6 +2,8 @@
 node_modules/
 __pycache__/
 *.pyc
+.venv/
+venv/
 
 # Build outputs
 dist/
@@ -12,9 +14,12 @@ build/
 .env
 .env.local
 
-# Database
+# Database & Local Vector Indexes & Model Weights
 *.db
 *.sqlite3
+*.pt
+backend/data/faiss_indexes/
+backend/data/dkt/
 
 # IDE and OS files
 .vscode/

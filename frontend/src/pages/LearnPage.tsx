@@ -39,6 +39,8 @@ export const LearnPage: React.FC = () => {
 
   // Follow-up verification state
   const [followupStep, setFollowupStep] = useState<boolean>(false);
+  const [followupQuestion, setFollowupQuestion] = useState<Question | null>(null);
+  const [loadingFollowup, setLoadingFollowup] = useState<boolean>(false);
   const [followupSelectedOptId, setFollowupSelectedOptId] = useState<string>('');
   const [followupResult, setFollowupResult] = useState<any | null>(null);
   const [addingToPlanner, setAddingToPlanner] = useState<boolean>(false);
@@ -58,6 +60,7 @@ export const LearnPage: React.FC = () => {
           setSelectedOptId('');
           setSubmissionResult(null);
           setFollowupStep(false);
+          setFollowupQuestion(null);
           setFollowupResult(null);
         })
         .catch(err => console.warn('Could not load topic questions:', err));
@@ -71,41 +74,64 @@ export const LearnPage: React.FC = () => {
     setSubmitting(true);
     try {
       const res = await api.submitAssessment({
-        topic_id: selectedTopicId,
+        skill_id: selectedTopicId,
         question_id: currentQ.id,
         selected_option_id: selectedOptId,
-        confidence_level: 'medium'
+        confidence_level: 'medium',
       });
       setSubmissionResult(res);
       await refreshProfile();
       setActiveStage(res.suggested_next_stage || 3);
       if (res.is_correct) {
-        showToast('Excellent! Your understanding is solidly verified.', 'success');
+        showToast(`Verified! Updated mastery: ${res.updated_mastery_score.toFixed(1)}% (${res.mastery_source}).`, 'success');
       } else {
         showToast('Cognitive gap diagnosed. Review the targeted micro-lesson below.', 'info');
       }
     } catch (err) {
-      showToast('Error submitting diagnostic assessment.', 'warning');
+      showToast(err instanceof Error ? err.message : 'Error submitting diagnostic assessment.', 'warning');
     } finally {
       setSubmitting(false);
     }
   };
 
+  const handleStartFollowup = async () => {
+    setLoadingFollowup(true);
+    try {
+      const generated = await api.generateAdaptiveQuestion({
+        skill_id: selectedTopicId,
+        target_misconception: submissionResult?.diagnosed_misconception ?? null,
+        difficulty: 'medium',
+      });
+      setFollowupQuestion(generated.question);
+      setFollowupSelectedOptId('');
+      setFollowupResult(null);
+      setFollowupStep(true);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not generate adaptive follow-up question.', 'warning');
+    } finally {
+      setLoadingFollowup(false);
+    }
+  };
+
   const handleSubmitFollowup = async () => {
-    if (!followupSelectedOptId) return;
+    if (!followupSelectedOptId || !followupQuestion) return;
     setSubmitting(true);
     try {
-      const res = await api.verifyFollowup({
-        topic_id: selectedTopicId,
-        question_id: 'q_bst_followup',
-        selected_option_id: followupSelectedOptId
+      const res = await api.submitAssessment({
+        skill_id: selectedTopicId,
+        question_id: followupQuestion.id,
+        selected_option_id: followupSelectedOptId,
+        confidence_level: 'high',
       });
-      setFollowupResult(res);
+      setFollowupResult({
+        ...res,
+        insight: `${res.feedback} Updated DKT mastery: ${res.updated_mastery_score.toFixed(1)}% (${res.new_status}).`,
+      });
       await refreshProfile();
-      setActiveStage(6);
-      showToast('Follow-up verified! Learning state updated in database.', 'success');
+      setActiveStage(res.suggested_next_stage || 6);
+      showToast('Follow-up verified! Mastery updated in PostgreSQL.', 'success');
     } catch (err) {
-      showToast('Error verifying follow-up question.', 'warning');
+      showToast(err instanceof Error ? err.message : 'Error verifying follow-up question.', 'warning');
     } finally {
       setSubmitting(false);
     }
@@ -115,16 +141,16 @@ export const LearnPage: React.FC = () => {
     setAddingToPlanner(true);
     try {
       await api.createTask({
-        title: 'Implement is_valid_bst(root, low, high) interval checker',
+        title: `Practice ${selectedTopicId.replace('_', ' ')} edge cases`,
         duration_minutes: 20,
-        goal_id: 'Binary Search Trees',
-        scheduled_date: 'Today'
+        skill_id: selectedTopicId,
+        goal_label: 'Skill Mastery',
+        scheduled_date: 'Today',
       });
       showToast('Targeted task added to your Planner!', 'success');
       navigate('/planner');
     } catch (e) {
-      showToast('Task added to your local planner.', 'success');
-      navigate('/planner');
+      showToast(e instanceof Error ? e.message : 'Could not save task.', 'warning');
     } finally {
       setAddingToPlanner(false);
     }
@@ -323,10 +349,11 @@ export const LearnPage: React.FC = () => {
                 Ready to demonstrate that the misconception is resolved?
               </span>
               <button
-                onClick={() => setFollowupStep(true)}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-md transition-all"
+                onClick={handleStartFollowup}
+                disabled={loadingFollowup}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-md transition-all disabled:opacity-60"
               >
-                <span>Verify Improvement (Stage 5)</span>
+                <span>{loadingFollowup ? 'Generating Adaptive Question...' : 'Verify Improvement (Stage 5)'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -335,7 +362,7 @@ export const LearnPage: React.FC = () => {
       )}
 
       {/* --- PHASE 3: ADAPTIVE FOLLOW-UP VERIFICATION QUESTION --- */}
-      {followupStep && (
+      {followupStep && followupQuestion && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -346,42 +373,22 @@ export const LearnPage: React.FC = () => {
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-mono font-bold">
                 Verification Check
               </span>
-              <span className="text-slate-500">Stage 5: Practice & Demonstrate Improvement</span>
+              <span className="text-slate-500">Stage 5: Adaptive Counter-Example</span>
             </div>
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold">Active Counter-Example</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+              {followupQuestion.concept_tested || 'Adaptive Follow-up'}
+            </span>
           </div>
 
           <div className="space-y-3">
             <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-relaxed">
-              Now consider this specific binary tree:
+              {followupQuestion.prompt}
             </h3>
-            <div className="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed border border-slate-800">
-              Root = 20<br />
-              &nbsp;&nbsp;├── Left = 10<br />
-              &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;└── Right = 25<br />
-              &nbsp;&nbsp;└── Right = 30
-            </div>
-            <p className="text-sm text-slate-700 dark:text-slate-300">
-              If passed to the original naive parent-child check algorithm, what will it output, and is this tree a valid BST?
-            </p>
           </div>
 
           {/* Follow-up Options */}
           <div className="space-y-3 pt-2">
-            {[
-              {
-                id: 'A',
-                text: 'The naive algorithm returns True, but the tree is NOT a valid BST because Node 25 in the left subtree exceeds Root 20.'
-              },
-              {
-                id: 'B',
-                text: 'The naive algorithm returns False, and the tree is indeed not a valid BST.'
-              },
-              {
-                id: 'C',
-                text: 'The tree is a valid BST because 25 is properly greater than 10.'
-              }
-            ].map(opt => {
+            {followupQuestion.options.map(opt => {
               const isSelected = followupSelectedOptId === opt.id;
               return (
                 <button

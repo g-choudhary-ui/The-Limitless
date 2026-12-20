@@ -75,27 +75,41 @@ export const PlannerPage: React.FC = () => {
       const created = await api.createTask({
         title: newTitle,
         duration_minutes: newDuration,
-        goal_id: newGoal,
-        scheduled_date: 'Today'
+        goal_label: newGoal,
+        scheduled_date: 'Today',
       });
       setTasks(prev => [created, ...prev]);
       setNewTitle('');
       setShowAddForm(false);
       showToast('Task created successfully!', 'success');
     } catch (e) {
-      showToast('Task created locally.', 'success');
+      showToast(e instanceof Error ? e.message : 'Could not create study task.', 'warning');
     }
   };
 
   const handleGenerateAiPlan = async () => {
     setGeneratingAi(true);
     try {
-      const generated = await api.generateAiTasks(aiGoal, aiHours);
-      showToast(`Generated ${generated.length} targeted actions linked to your gaps.`, 'success');
-      loadTasks();
+      const pathData = await api.getLearningPath();
+      const targetNodes = pathData.nodes
+        .filter(n => n.status === 'gap_detected' || n.status === 'unassessed')
+        .slice(0, 2);
+      const picks = targetNodes.length > 0 ? targetNodes : pathData.nodes.slice(0, 2);
+      const perTaskMinutes = Math.max(15, Math.min(45, Math.round((aiHours * 60) / Math.max(1, picks.length))));
+
+      for (const node of picks) {
+        await api.createTask({
+          title: `Focused Drill: ${node.title}`,
+          duration_minutes: perTaskMinutes,
+          skill_id: node.id,
+          goal_label: aiGoal,
+          scheduled_date: 'Today',
+        });
+      }
+      showToast(`Scheduled ${picks.length} targeted action(s) linked to your skill gaps.`, 'success');
+      await loadTasks();
     } catch (e) {
-      showToast('AI Plan generated.', 'success');
-      loadTasks();
+      showToast(e instanceof Error ? e.message : 'Could not generate plan.', 'warning');
     } finally {
       setGeneratingAi(false);
     }

@@ -24,7 +24,7 @@ import { LearningCycleMap } from '../components/LearningCycleMap';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const { profile, activeStage } = useApp();
+  const { profile, user, activeStage } = useApp();
 
   const [nodes, setNodes] = useState<KnowledgeNode[]>([]);
   const [tasks, setTasks] = useState<StudyTask[]>([]);
@@ -79,7 +79,7 @@ export const DashboardPage: React.FC = () => {
             <span>Cycle Stage {profile?.current_cycle_stage || activeStage}: Discover & Understand Why</span>
           </div>
           <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
-            Welcome back, {profile?.name || 'Alex Chen'}.
+            Welcome back, {user?.full_name || profile?.name || 'Student'}.
           </h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm mt-1">
             Let's decide what will help you move forward today with measurable clarity.

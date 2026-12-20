@@ -1,139 +1,122 @@
-# LIMITLESS AI
+# LIMITLESS AI 2.0
 > **The AI That Learns How You Learn**
 > *Understand Yourself. Learn Smarter. Become Limitless.*
 
-Built for college hackathons, **Limitless** is a full-stack, adaptive learning and cognitive growth platform. It moves beyond traditional scorecards, generic flashcards, and superficial streaks by modeling *why* a student struggles, identifying root-cause misconceptions, empirically testing which teaching formats work best for them, and guiding them from self-awareness to demonstrated mastery.
+**Limitless AI 2.0** is a multi-user, adaptive learning and cognitive engineering platform built from first principles: PostgreSQL relational modeling, JWT authentication, Pydantic-validated Google Gemini structured outputs, a custom Python RAG pipeline over FAISS, PyTorch LSTM Deep Knowledge Tracing (DKT) paired with Ebbinghaus retention decay, manual tool orchestration, a Model Context Protocol (MCP) server & stdio client, and Human-in-the-Loop (HITL) LangGraph coaching workflows.
 
 ---
 
-## The Core Innovation: 6-Stage Continuous Learning Cycle
+## Architecture Overview (Phases 1–9)
 
 ```
-      [ Stage 1: Understand Me ]  -->  Intake goals, study routine & comfortable topics
-                 │
-                 ▼
-     [ Stage 2: Discover My Gaps ] -->  Targeted diagnostic questions (BSTs, Recursion, etc.)
-                 │
-                 ▼
-      [ Stage 3: Understand Why ]  -->  Diagnose specific misconception hypotheses
-                 │
-                 ▼
-    [ Stage 4: Design My Strategy ] --> Test Worked Examples, Visual Diagrams, or Active Code
-                 │
-                 ▼
-    [ Stage 5: Practice & Improve ] --> Solve counter-example follow-up & calibrate mastery
-                 │
-                 ▼
-     [ Stage 6: Reflect & Adapt ]  -->  Log private insights & schedule next action to planner
-                 │
-                 └────────────── Cycle Continues ──────────────┘
+[ React 19 + Vite / Nginx SPA ]   (/auth, /dashboard, /coach, /vault, /learn, /radar, ...)
+               │  JWT Bearer Auth + /api/v1 proxy
+               ▼
+[ FastAPI /api/v1 Thin Routers ]
+               │
+               ├──► Pure-Python Services & Repositories (zero FastAPI imports)
+               │        ├──► PostgreSQL 16 (users, profiles, skills, questions,
+               │        │      student_interactions, user_skill_states, tasks,
+               │        │      study_materials, document_chunks, workflow_runs,
+               │        │      langgraph_checkpoints, langgraph_writes)
+               │        ├──► PyTorch LSTM DKT + Ebbinghaus Spaced Revision Engine
+               │        ├──► Custom Python RAG (PyMuPDF + atomic code chunking +
+               │        │      all-MiniLM-L6-v2 + per-user FAISS IndexFlatIP)
+               │        └──► Google Gemini Structured LLM + Deterministic Fallbacks
+               │
+               ├──► ToolRegistry & Manual Multi-Turn Orchestrator (/api/v1/assistant/chat)
+               ├──► Pure-Python Stateful Engine & LangGraph HITL Checkpointer (/api/v1/workflows/*)
+               └──► MCPServer (stdio JSON-RPC 2.0: python -m app.mcp.server) + Subprocess Client
 ```
 
----
-
-## Key Modules & Screens
-
-1. **Landing Page (`/`)**:
-   - Interactive 3D knowledge constellation canvas with floating orbital physics.
-   - The Three Student Dilemmas (*"I study, but don't understand where I go wrong"*).
-   - Interactive 6-Stage Learning Cycle circular orbit map.
-   - Comparative Breakdown: Traditional LMS vs Limitless AI.
-
-2. **Psychologically Safe Onboarding (`/onboarding`)**:
-   - 6-step conversational intake.
-   - Zero clinical judgment or fixed personality labeling.
-   - Distinguishes self-reported format preferences from proven ability.
-
-3. **Personalized Dashboard (`/dashboard`)**:
-   - Today's Focus: Top 3 prioritized actions linked to active goals.
-   - Learning Intelligence: Mastered, Developing, and Active Gaps ledger.
-   - Interactive Knowledge Growth Map with node inspector.
-   - One Actionable Evidence-Based Insight.
-
-4. **Adaptive Learning Studio (`/learn`)**:
-   - Topic Selection: Binary Search Trees & Invariants, Recursion, Dynamic Programming, System Caching.
-   - Diagnostic Question: Tests subtree-wide invariant vs shallow parent-child check.
-   - Misconception Diagnosis: Explains *why* the error occurred without scolding.
-   - Multi-Format Micro-Lesson: Switch between Worked Examples, Visual Interval Slicing, Active Drills, and Structured Theory.
-   - Stage 5 Verification: Tests counter-example (Node 25 in left branch of Root 20); updates mastery delta (+35%) and adds next step to planner.
-
-5. **Learning Strategy Experiments (`/strategies`)**:
-   - Compares empirical retention rates across teaching modalities.
-   - Scientific hypothesis testing rather than permanent "visual/auditory learner" pigeonholing.
-
-6. **Goal-to-Action Planner (`/planner`)**:
-   - AI-Guided Planning: Decomposes goals into bite-sized actions matching available daily bandwidth.
-   - Supportive Missed Task Check-in: Identifies task intimidation or friction and reschedules gracefully without broken streaks.
-
-7. **Knowledge-to-Expression Studio (`/expression`)**:
-   - Evaluates verbal and written technical explanations for exams and interviews.
-   - **Critical Innovation**: Distinguishes conceptual gaps from communication/vocabulary friction.
-   - Rubric scoring with polished expert rephrasing and 1-minute targeted verbal drills.
-
-8. **Skill Gap Radar (`/radar`)**:
-   - Recharts radar chart comparing Required vs Demonstrated competencies for target roles (e.g. Software Engineering Intern).
-   - Unassessed skills are clearly separated from zero-proficiency.
-
-9. **My Growth & Reflection (`/growth`)**:
-   - Private reflection journal prompts: *"What do you understand better now?"*, *"What helped?"*.
-   - Baseline-to-present evidence comparisons.
-
-10. **Progress & Analytics (`/analytics`)**:
-    - Recharts telemetry: Calibrated mastery over time, domain competence, strategy retention, and learning velocity.
-    - Knowledge mastery is strictly separated from study hours and completed checkboxes.
-
-11. **Settings & Demo Controls (`/settings`)**:
-    - Live Gemini API indicator / Deterministic offline demo mode toggle.
-    - One-click database reset to clean baseline demo student (**Alex Chen**).
+### Completed Phases
+- **Phase 1 — Backend & PostgreSQL Architecture**: Pydantic `Settings`, SQLAlchemy 2.0 + Alembic migrations, multi-user `bcrypt` + HS256 JWT isolation (`/api/v1/auth/*`), repositories & services.
+- **Phase 2 — Gemini Structured Outputs & Honest Fallbacks**: Typed `GeminiStructuredClient` with exponential retry, prompt-injection XML delimiters, `@model_validator` MCQ invariants, persisted adaptive questions, and `deterministic_fallback` resilience.
+- **Phase 3 — Custom Python RAG Pipeline**: `pymupdf` extraction, structure-aware chunker preserving fenced code blocks, pure NumPy L2 normalization, `FaissVectorStore` persistence per user, similarity gates, citation verification, and Hit@k / MRR evaluation.
+- **Phase 4 — PyTorch Deep Knowledge Tracing (DKT)**: $(2K+1)$ interaction sequence encoding, causal `DeepKnowledgeTracingLSTM`, masked BCE loss, student-level train/val calibration (ROC-AUC & Brier score), and Ebbinghaus forgetting-curve revision planner (`GET /api/v1/learning-path/revisions`).
+- **Phase 5 — Tool Registry & Manual Orchestration**: `ToolRegistry` isolating trusted `ToolExecutionContext` (`db`, `user_id`) from LLM args, plus `GeminiToolModelClient` manual loop (`AutomaticFunctionCallingConfig(disable=True)`) powering `POST /api/v1/assistant/chat`.
+- **Phase 6 — MCP Server & Client (`mcp==2.4.0`)**: Stdio-clean `MCPServer("limitless-ai")` exposing 6 tools, 2 JSON resources (`limitless://curriculum/skills`, `limitless://student/summary`), and 1 prompt (`study_coaching_review`), bridged by `LimitlessMcpClient` + `run_mcp_tool_loop` over real `stdio` subprocesses.
+- **Phase 7 — Pure-Python Stateful Workflow Engine**: Generic `WorkflowGraph`, cycle guard, persistent `workflow_runs` checkpoints, and HITL pause/resume (`POST /api/v1/workflows/coach/*`).
+- **Phase 8 — LangGraph HITL & PostgreSQL Checkpointer**: `CoachingLangGraphState` (`operator.add` reducer), replay-safe `interrupt()` / `Command(resume=...)`, and multi-tenant `SqlAlchemyCheckpointSaver` (`POST /api/v1/workflows/langgraph/*`).
+- **Phase 9 — React 19 UI, Nginx Proxy & Docker Stack**: JWT Auth Gate (`/auth`), **RAG Study Vault** (`/vault`), **AI Coach & LangGraph Studio** (`/coach`), Nginx 15 MB upload & SPA history config, and root `docker-compose.yml`.
 
 ---
 
-## Technology Stack
+## Local Development Setup
 
-- **Frontend**:
-  - React 19 + TypeScript + Vite
-  - Tailwind CSS 3.4 (Custom dark-mode glassmorphism tokens, gradients, and typography)
-  - Framer Motion (Page transitions, animated stage cycles, floating canvas)
-  - Recharts (Radar charts, Area progression charts, Bar comparisons)
-  - Lucide React (Clean semantic iconography)
-  - React Router DOM 7
-- **Backend**:
-  - Python 3.11/3.12 + FastAPI
-  - SQLite relational database with atomic schema migrations (`backend/app/data/limitless.db`)
-  - Google Gemini API (`google-genai` SDK) with deterministic demo fallbacks
-  - Uvicorn ASGI server
+### Prerequisites
+- Python 3.11+, Node.js 22+, and Docker Desktop (for PostgreSQL 16).
 
----
-
-## Quickstart & Local Setup
-
-### 1. Start the FastAPI Backend
-```bash
+### 1. Start PostgreSQL & Setup Backend
+```powershell
 cd backend
-py -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+docker compose up -d
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env   # Fill DATABASE_URL & JWT_SECRET_KEY (GEMINI_API_KEY optional)
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-*Backend will run on: `http://127.0.0.1:8000` (API docs at `http://127.0.0.1:8000/docs`)*
+*API Docs: `http://127.0.0.1:8000/docs`*
 
-### 2. Start the React Frontend
-```bash
+### 2. Optional ML / RAG Verification Scripts (from `backend/`)
+```powershell
+# Train and save PyTorch DKT LSTM checkpoint (data/dkt/dkt_checkpoint.pt)
+.\.venv\Scripts\python.exe scripts/train_dkt.py
+
+# Benchmark Hit@k and MRR across chunk sizes
+.\.venv\Scripts\python.exe scripts/evaluate_rag.py
+
+# Run complete backend test suite
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+### 3. Start Frontend Dev Server
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
-*Frontend will run on: `http://127.0.0.1:5173`*
+*Frontend: `http://127.0.0.1:5173` (Vite proxies `/api/*` $\rightarrow$ `http://127.0.0.1:8000`)*
+
+```powershell
+# Lint & production build check
+npm run lint
+npm run build
+```
 
 ---
 
-## Hackathon Demo Walkthrough (2-Minute Journey)
+## MCP `stdio` Server Usage
 
-1. Open `http://127.0.0.1:5173/` &rarr; observe the 3D Constellation canvas and interactive 6-stage cycle.
-2. Click **Discover My Learning Journey** &rarr; step through the supportive onboarding intake.
-3. Arrive at **Dashboard** &rarr; review Today's Focus and inspect the Growth Map nodes.
-4. Go to **Adaptive Studio (`/learn`)**:
-   - Answer the BST question (Option B: "Empty subtrees are invalid" or Option A: "Only checks local parent-child").
-   - Notice the instant diagnosis of the local invariant misconception.
-   - Switch tabs to the **Visual Mental Model & Bounding Intervals** micro-lesson.
-   - Click **Verify Improvement** and answer the counter-example follow-up (Root 20, Left 10, Right 25).
-   - Observe the **+35% Mastery Calibration** and click **Add Next Action to Planner**.
-5. Visit **Expression Studio (`/expression`)** &rarr; submit a natural-language explanation and view the rubric distinguishing conceptual depth from articulation clarity.
-6. Visit **Skill Gap Radar (`/radar`)** &rarr; view the target role radar chart with assessed vs unassessed competencies.
+Run the Limitless MCP Server over `stdio` JSON-RPC 2.0 (logs routed strictly to `stderr`; SQL `echo` off by default):
+
+```powershell
+cd backend
+$env:LIMITLESS_MCP_USER_EMAIL="student@university.edu"
+.\.venv\Scripts\python.exe -m app.mcp.server
+```
+
+Or connect any MCP Host using:
+- **Command**: `<repo>/backend/.venv/Scripts/python.exe`
+- **Args**: `["-m", "app.mcp.server"]`
+- **Cwd**: `<repo>/backend`
+- **Env**: `LIMITLESS_MCP_USER_ID=<uuid>` (or `LIMITLESS_MCP_USER_EMAIL=<email>`)
+
+---
+
+## Production Docker Compose Deployment
+
+Launch the full 3-service stack (**PostgreSQL 16** + **FastAPI** + **React/Nginx**) from the repository root:
+
+```powershell
+Copy-Item .env.example .env   # Recommended: set a strong JWT_SECRET_KEY & optional GEMINI_API_KEY
+docker compose up --build -d
+docker compose ps
+```
+
+- **App URL**: `http://localhost:5173` (or `${FRONTEND_PORT}`)
+- **Health Probe**: `http://localhost:8000/api/v1/health`
+- **Persistence Volumes**:
+  - `limitless_pgdata` $\rightarrow$ `/var/lib/postgresql/data`
+  - `limitless_data` $\rightarrow$ `/app/data` (preserves uploaded FAISS vector indexes and PyTorch DKT weights across container rebuilds)
