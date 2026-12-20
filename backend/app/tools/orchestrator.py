@@ -273,8 +273,14 @@ def _summarize_tool_traces(
                 lines.append(f"- Top revision priorities: {top_titles}.")
             else:
                 lines.append("- No revision items found.")
-        elif trace.tool_name == "list_study_tasks" and isinstance(trace.data, list):
-            lines.append(f"- Scheduled study tasks found: {len(trace.data)}.")
+        elif trace.tool_name == "list_study_tasks":
+            if isinstance(trace.data, list):
+                lines.append(f"- Scheduled study tasks found: {len(trace.data)}.")
+            elif isinstance(trace.data, dict):
+                count = trace.data.get("count")
+                if count is None and isinstance(trace.data.get("tasks"), list):
+                    count = len(trace.data["tasks"])
+                lines.append(f"- Scheduled study tasks found: {count if count is not None else 0}.")
         elif trace.tool_name == "get_skills_radar" and isinstance(trace.data, dict):
             skills = trace.data.get("skills") or []
             lines.append(f"- Evaluated skills radar across {len(skills)} skills.")
