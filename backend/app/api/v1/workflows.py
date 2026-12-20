@@ -19,9 +19,12 @@ from app.rag.pipeline import UserVectorIndexManager
 from app.schemas.workflows import (
     CoachingWorkflowResumeIn,
     CoachingWorkflowStartIn,
+    LangGraphResumeIn,
+    LangGraphRunOut,
+    LangGraphStartIn,
     WorkflowRunOut,
 )
-from app.services import workflow_service
+from app.services import langgraph_service, workflow_service
 
 router = APIRouter(prefix="/workflows", tags=["Workflows"])
 
@@ -79,6 +82,71 @@ def resume_coaching_workflow(
         db,
         current_user.id,
         run_id,
+        payload,
+        dkt_estimator=dkt_estimator,
+        rag_embedder=rag_embedder,
+        vector_manager=vector_manager,
+        llm_client=llm_client,
+    )
+
+
+@router.post("/langgraph/start", status_code=status.HTTP_201_CREATED, response_model=LangGraphRunOut)
+def start_langgraph_coaching(
+    payload: LangGraphStartIn,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    dkt_estimator: MasteryEstimator = Depends(get_dkt_estimator),
+    rag_embedder: EmbeddingProvider = Depends(get_rag_embedder),
+    vector_manager: UserVectorIndexManager = Depends(get_vector_manager),
+    llm_client: StructuredLLMClient | None = Depends(get_optional_llm_client),
+):
+    return langgraph_service.start_langgraph_coaching(
+        db,
+        current_user.id,
+        payload,
+        dkt_estimator=dkt_estimator,
+        rag_embedder=rag_embedder,
+        vector_manager=vector_manager,
+        llm_client=llm_client,
+    )
+
+
+@router.get("/langgraph/{thread_id}", response_model=LangGraphRunOut)
+def get_langgraph_coaching_state(
+    thread_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    dkt_estimator: MasteryEstimator = Depends(get_dkt_estimator),
+    rag_embedder: EmbeddingProvider = Depends(get_rag_embedder),
+    vector_manager: UserVectorIndexManager = Depends(get_vector_manager),
+    llm_client: StructuredLLMClient | None = Depends(get_optional_llm_client),
+):
+    return langgraph_service.get_langgraph_coaching_state(
+        db,
+        current_user.id,
+        thread_id,
+        dkt_estimator=dkt_estimator,
+        rag_embedder=rag_embedder,
+        vector_manager=vector_manager,
+        llm_client=llm_client,
+    )
+
+
+@router.post("/langgraph/{thread_id}/resume", response_model=LangGraphRunOut)
+def resume_langgraph_coaching(
+    thread_id: str,
+    payload: LangGraphResumeIn,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    dkt_estimator: MasteryEstimator = Depends(get_dkt_estimator),
+    rag_embedder: EmbeddingProvider = Depends(get_rag_embedder),
+    vector_manager: UserVectorIndexManager = Depends(get_vector_manager),
+    llm_client: StructuredLLMClient | None = Depends(get_optional_llm_client),
+):
+    return langgraph_service.resume_langgraph_coaching(
+        db,
+        current_user.id,
+        thread_id,
         payload,
         dkt_estimator=dkt_estimator,
         rag_embedder=rag_embedder,

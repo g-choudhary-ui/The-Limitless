@@ -14,6 +14,7 @@ from app.workflows.langgraph_coaching import (
     CoachingLangGraphState,
     build_langgraph_coaching_app,
 )
+from app.workflows.langgraph_checkpointer import SqlAlchemyCheckpointSaver
 
 __all__ = [
     "CoachingLangGraphState",
@@ -21,6 +22,7 @@ __all__ = [
     "CoachingWorkflowState",
     "END",
     "PAUSE",
+    "SqlAlchemyCheckpointSaver",
     "WorkflowExecutionResult",
     "WorkflowGraph",
     "WorkflowStepEvent",

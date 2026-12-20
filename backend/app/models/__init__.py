@@ -1,3 +1,4 @@
+from app.models.langgraph_checkpoint import LangGraphCheckpoint, LangGraphWrite
 from app.models.learning import Question, Skill, StudentInteraction, UserSkillState
 from app.models.planning import Reflection, StrategyExperiment, StudyTask
 from app.models.rag import DocumentChunk, StudyMaterial
@@ -17,4 +18,6 @@ __all__ = [
     "StudyMaterial",
     "DocumentChunk",
     "WorkflowRun",
+    "LangGraphCheckpoint",
+    "LangGraphWrite",
 ]

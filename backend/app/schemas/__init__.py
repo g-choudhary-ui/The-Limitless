@@ -52,6 +52,9 @@ from app.schemas.rag import (
 from app.schemas.workflows import (
     CoachingWorkflowResumeIn,
     CoachingWorkflowStartIn,
+    LangGraphResumeIn,
+    LangGraphRunOut,
+    LangGraphStartIn,
     WorkflowRunOut,
 )
 
@@ -106,4 +109,7 @@ __all__ = [
     "CoachingWorkflowStartIn",
     "CoachingWorkflowResumeIn",
     "WorkflowRunOut",
+    "LangGraphStartIn",
+    "LangGraphResumeIn",
+    "LangGraphRunOut",
 ]
