@@ -12,7 +12,7 @@ settings = get_settings()
 engine = create_engine(
     settings.DATABASE_URL,
     pool_pre_ping=True,
-    echo=(settings.ENVIRONMENT == "development"),
+    echo=settings.SQLALCHEMY_ECHO,
 )
 
 SessionLocal = sessionmaker(

@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     LLM_MAX_RETRIES: int = Field(default=2, ge=0, le=5)
     LLM_RETRY_BASE_SECONDS: float = Field(default=0.5, gt=0.0)
     LLM_TIMEOUT_SECONDS: float = Field(default=30.0, gt=0.0)
+    SQLALCHEMY_ECHO: bool = False
+    LIMITLESS_MCP_USER_ID: str = ""
+    LIMITLESS_MCP_USER_EMAIL: str = ""
 
     @field_validator("DATABASE_URL")
     @classmethod
